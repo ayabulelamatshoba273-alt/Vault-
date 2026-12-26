@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vault | Digital Banking</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1210;color:#f4f7f4;
+ font-family:Arial,sans-serif;padding:22px;
+}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold;letter-spacing:3px}
+.logo span{color:#b8f36b}
+small{color:#89958e}
+.card{
+ background:linear-gradient(135deg,#244438,#142820);
+ padding:24px;border-radius:20px;margin-top:30px;
+}
+.balance{font-size:34px;font-weight:bold;margin:12px 0}
+button{
+ background:#b8f36b;color:#101810;border:0;
+ padding:14px 18px;border-radius:12px;
+ font-weight:bold;cursor:pointer;
+}
+.actions{display:flex;gap:10px;margin-top:20px}
+.actions button{flex:1}
+h3{margin-top:32px}
+.item{
+ background:#17211d;padding:17px;border-radius:14px;
+ margin:10px 0;
+}
+nav{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#121c17;display:flex;justify-content:space-around;
+ padding:17px 5px;
+}
+nav button{background:none;color:#b8c2ba;padding:8px}
+input{
+ width:100%;padding:14px;border-radius:10px;
+ background:#17211d;border:1px solid #34443a;
+ color:white;margin:10px 0;
+}
+section{display:none}
+section.active{display:block}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">VAULT<span>.</span></div>
+ <small>YOUR MONEY. YOUR WORLD.</small>
+</header>
+
+<section id="home" class="active">
+ <div class="card">
+  <small>AVAILABLE BALANCE</small>
+  <div class="balance" id="balance">R 2,450.00</div>
+  <small>Vault Account • Demo</small>
+  <div class="actions">
+   <button onclick="show('payments')">Send money</button>
+   <button onclick="show('savings')">Save money</button>
+  </div>
+ </div>
+ <h3>Quick overview</h3>
+ <div class="item">💳 My cards <span> • Manage cards</span></div>
+ <div class="item">💰 Savings <span id="saved"> • R 0.00</span></div>
+ <h3>Recent activity</h3>
+ <div class="item">Your Vault account is ready.</div>
+</section>
+
+<section id="payments">
+ <h3>Payments</h3>
+ <p>Send money using your Vault demo account.</p>
+ <input id="recipient" placeholder="Recipient name">
+ <input id="amount" type="number" placeholder="Amount in rand">
+ <button onclick="pay()">Review payment</button>
+ <p id="paymentMessage"></p>
+</section>
+
+<section id="savings">
+ <h3>Vault Savings</h3>
+ <p>Build your savings one step at a time.</p>
+ <input id="saveAmount" type="number" placeholder="Amount to save">
+ <button onclick="saveMoney()">Save money</button>
+ <p id="savingMessage"></p>
+</section>
+
+<section id="assistant">
+ <h3>Vault Assistant</h3>
+ <p>Ask about your demo money.</p>
+ <input id="question" placeholder="How much money do I have?">
+ <button onclick="ask()">Ask Vault</button>
+ <div class="item" id="answer">How can I help you?</div>
+</section>
+
+<section id="cards">
+ <h3>My cards</h3>
+ <div class="card">VAULT PREMIUM<br><br>•••• •••• •••• 4821<br><br>DEMO CARD</div>
+ <p>Card issuing and real payments are not connected yet.</p>
+</section>
+
+<nav>
+ <button onclick="show('home')">Home</button>
+ <button onclick="show('payments')">Payments</button>
+ <button onclick="show('cards')">Cards</button>
+ <button onclick="show('savings')">Savings</button>
+ <button onclick="show('assistant')">AI</button>
+</nav>
+
+<script>
+let balance=2450;
+let savings=0;
+
+function show(page){
+ document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+ document.getElementById(page).classList.add('active');
+}
+
+function pay(){
+ let name=document.getElementById('recipient').value.trim();
+ let amount=Number(document.getElementById('amount').value);
+ let msg=document.getElementById('paymentMessage');
+ if(!name||amount<=0||!Number.isFinite(amount)){
+  msg.innerText="Enter a valid recipient and amount.";return;
+ }
+ if(amount>balance){msg.innerText="Insufficient demo balance.";return;}
+ if(confirm("Send R"+amount.toFixed(2)+" to "+name+"?")){
+  balance-=amount;
+  update();
+  msg.innerText="Demo payment completed.";
+ }
+}
+
+function saveMoney(){
+ let amount=Number(document.getElementById('saveAmount').value);
+ let msg=document.getElementById('savingMessage');
+ if(amount<=0||!Number.isFinite(amount)||amount>balance){
+  msg.innerText="Enter a valid amount within your balance.";return;
+ }
+ balance-=amount;savings+=amount;
+ update();
+ msg.innerText="Money moved to demo savings.";
+}
+
+function update(){
+ document.getElementById('balance').innerText="R "+balance.toFixed(2);
+ document.getElementById('saved').innerText=" • R "+savings.toFixed(2);
+}
+
+function ask(){
+ let q=document.getElementById('question').value.toLowerCase();
+ let a="I can help you understand your demo finances.";
+ if(q.includes('balance'))a="Your available demo balance is R "+balance.toFixed(2);
+ else if(q.includes('sav'))a="Your demo savings total is R "+savings.toFixed(2);
+ else if(q.includes('spend'))a="Your available demo balance is R "+balance.toFixed(2);
+ document.getElementById('answer').innerText=a;
+}
+</script>
+</body>
+</html>
